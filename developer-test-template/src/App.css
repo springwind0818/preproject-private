@@ -8,4 +8,10 @@
   --color-badge: #fce7f3;
   --color-badge-text: #9d174d;
   --color-card: #fdf2f8;
+
+  --radius-card: 24px;
+
+  --shadow-card:
+    0 4px 24px 0 rgb(0 0 0 / 0.06),
+    0 12px 48px 0 rgb(0 0 0 / 0.08);
 }

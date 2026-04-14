@@ -81,7 +81,7 @@ export default function ResultPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-screen flex items-center justify-center bg-gray-100">
         <p className="text-gray-400 text-sm">결과를 불러오는 중...</p>
       </div>
     );
@@ -89,92 +89,97 @@ export default function ResultPage() {
 
   if (isError || !result) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-screen flex items-center justify-center bg-gray-100">
         <p className="text-gray-400 text-sm">결과를 불러오지 못했습니다.</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col items-center py-12 px-4">
-      {/* 헤더 */}
-      <header className="w-full max-w-md text-center mb-2">
-        <p className="text-xs font-semibold tracking-widest text-gray-400 uppercase mb-3">
-          당신의 개발자 유형
+    <div className="min-h-screen bg-gray-100 flex justify-center pt-[136.25px] pb-16 px-4">
+      {/* 결과 카드 */}
+      <div className="w-[448px] min-h-[947.5px] bg-white rounded-card shadow-card flex flex-col items-center py-10 px-8">
+
+        {/* 헤더 */}
+        <header className="w-full text-center mb-2">
+          <p className="text-xs font-semibold tracking-widest text-gray-400 uppercase mb-3">
+            당신의 개발자 유형
+          </p>
+          <h1 className="text-4xl font-extrabold text-primary leading-tight">
+            {result.name}
+          </h1>
+        </header>
+
+        {/* 3D 동물 캐릭터 */}
+        <div className="my-6">
+          <img
+            src={ANIMAL_IMAGES[resultType]}
+            alt={result.name}
+            className="w-52 h-52 object-contain drop-shadow-2xl"
+          />
+        </div>
+
+        {/* 타입 설명 제목 */}
+        <h2 className="text-lg font-semibold text-gray-800 text-center mb-3">
+          {result.title}
+        </h2>
+
+        {/* 상세 설명 */}
+        <p className="text-gray-500 text-center text-sm leading-relaxed mb-7">
+          {result.description}
         </p>
-        <h1 className="text-4xl font-extrabold text-primary leading-tight">
-          {result.name}
-        </h1>
-      </header>
 
-      {/* 3D 동물 캐릭터 */}
-      <div className="my-6">
-        <img
-          src={ANIMAL_IMAGES[resultType]}
-          alt={result.name}
-          className="w-52 h-52 object-contain drop-shadow-2xl"
-        />
-      </div>
-
-      {/* 타입 설명 제목 */}
-      <h2 className="text-lg font-semibold text-gray-800 text-center mb-3 max-w-xs">
-        {result.title}
-      </h2>
-
-      {/* 상세 설명 */}
-      <p className="text-gray-500 text-center text-sm max-w-sm leading-relaxed mb-7">
-        {result.description}
-      </p>
-
-      {/* 해시태그 리스트 */}
-      <div className="flex flex-wrap justify-center gap-2 mb-8">
-        {result.hashtags.map((tag) => (
-          <span
-            key={tag}
-            className="bg-badge text-badge-text text-xs font-semibold px-3 py-1.5 rounded-full"
-          >
-            {tag}
-          </span>
-        ))}
-      </div>
-
-      {/* 특징 리스트 */}
-      <div className="w-full max-w-sm mb-9">
-        <h3 className="text-base font-bold text-gray-700 text-center mb-4">나의 특징</h3>
-        <ul className="flex flex-col gap-3">
-          {result.characteristics.map((char, index) => (
-            <li
-              key={index}
-              className="bg-card rounded-2xl px-5 py-3.5 text-gray-700 text-sm flex items-start gap-2"
+        {/* 해시태그 리스트 */}
+        <div className="flex flex-wrap justify-center gap-2 mb-8">
+          {result.hashtags.map((tag) => (
+            <span
+              key={tag}
+              className="bg-badge text-badge-text text-xs font-semibold px-3 py-1.5 rounded-full"
             >
-              <span className="text-primary font-bold mt-0.5">✓</span>
-              <span>{char}</span>
-            </li>
+              {tag}
+            </span>
           ))}
-        </ul>
-      </div>
+        </div>
 
-      {/* 버튼 */}
-      <div className="flex flex-col w-full max-w-sm gap-3 mb-10">
-        <button
-          onClick={handleShare}
-          className="w-full bg-primary hover:bg-primary-hover text-white font-bold py-3.5 rounded-2xl transition-colors text-sm"
-        >
-          결과 공유하기
-        </button>
-        <button
-          onClick={handleRetry}
-          className="w-full bg-secondary hover:bg-secondary/70 text-secondary-text font-bold py-3.5 rounded-2xl transition-colors text-sm border border-primary/20"
-        >
-          다시 테스트하기
-        </button>
-      </div>
+        {/* 특징 리스트 */}
+        <div className="w-full mb-9">
+          <h3 className="text-base font-bold text-gray-700 text-center mb-4">나의 특징</h3>
+          <ul className="flex flex-col gap-3">
+            {result.characteristics.map((char, index) => (
+              <li
+                key={index}
+                className="bg-card rounded-2xl px-5 py-3.5 text-gray-700 text-sm flex items-start gap-2"
+              >
+                <span className="text-primary font-bold mt-0.5">✓</span>
+                <span>{char}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
 
-      {/* 크레딧 */}
-      <footer className="text-xs text-gray-300 text-center space-y-1">
-        <p>© 2024 OZ Developer Test</p>
-        <p>Made with 💙 by Team 4</p>
-      </footer>
+        {/* 버튼 */}
+        <div className="flex flex-col w-full gap-3 mb-8">
+          <button
+            onClick={handleShare}
+            className="w-full bg-primary hover:bg-primary-hover text-white font-bold py-3.5 rounded-2xl transition-colors text-sm"
+          >
+            결과 공유하기
+          </button>
+          <button
+            onClick={handleRetry}
+            className="w-full bg-secondary hover:bg-secondary/70 text-secondary-text font-bold py-3.5 rounded-2xl transition-colors text-sm border border-primary/20"
+          >
+            다시 테스트하기
+          </button>
+        </div>
+
+        {/* 크레딧 */}
+        <footer className="mt-auto text-xs text-gray-300 text-center space-y-1">
+          <p>© 2024 OZ Developer Test</p>
+          <p>Made with 💙 by Team 4</p>
+        </footer>
+
+      </div>
     </div>
   );
 }
