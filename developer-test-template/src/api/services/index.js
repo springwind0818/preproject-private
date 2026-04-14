@@ -1,1 +1,4 @@
-// 해당 폴더에 api 로직을 작성해주세요
+import instance from '../instance';
+
+export const getResult = (type) =>
+  instance.get(`/api/results/${type}`).then((res) => res.data);

@@ -1,1 +1,11 @@
-// 해당 파일에 axios instance를 설정하세요.
+import axios from 'axios';
+
+const instance = axios.create({
+  baseURL: 'http://localhost:3000',
+  timeout: 5000,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+export default instance;

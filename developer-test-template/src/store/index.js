@@ -1,1 +1,10 @@
-// 각 문제에 대한 답변을 전역 상태로 관리하세요.
+import { create } from 'zustand';
+
+const useAnswerStore = create((set) => ({
+  answers: [],
+  setAnswers: (answers) => set({ answers }),
+  addAnswer: (answer) => set((state) => ({ answers: [...state.answers, answer] })),
+  resetAnswers: () => set({ answers: [] }),
+}));
+
+export default useAnswerStore;

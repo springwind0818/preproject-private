@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #7c3aed;
+  --color-primary-hover: #6d28d9;
+  --color-secondary: #ede9fe;
+  --color-secondary-text: #5b21b6;
+  --color-badge: #fce7f3;
+  --color-badge-text: #9d174d;
+  --color-card: #fdf2f8;
+}
