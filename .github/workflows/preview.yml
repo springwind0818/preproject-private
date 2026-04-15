@@ -1,4 +1,4 @@
-name: PR 프리뷰 배포 (Netlify)
+name: PR 프리뷰 배포 (Vercel)
 
 on:
   pull_request:
@@ -9,7 +9,7 @@ on:
 
 jobs:
   preview:
-    name: Netlify 프리뷰 배포
+    name: Vercel 프리뷰 배포
     runs-on: ubuntu-latest
 
     steps:
@@ -38,21 +38,16 @@ jobs:
         env:
           VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
 
-      - name: Netlify 프리뷰 배포
-        id: netlify
-        uses: nwtgck/actions-netlify@v3
+      - name: Vercel 프리뷰 배포
+        id: vercel
+        uses: amondnet/vercel-action@v25
         with:
-          publish-dir: developer-test-template/dist
-          production-branch: main
-          production-deploy: false
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          deploy-message: 'PR #${{ github.event.pull_request.number }} - ${{ github.event.pull_request.title }}'
-          enable-pull-request-comment: true
-          enable-commit-comment: false
-          overwrites-pull-request-comment: true
-        env:
-          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          github-comment: true
+          working-directory: developer-test-template
 
       - name: 프리뷰 배포 성공 슬랙 알림
         if: success()
@@ -68,7 +63,7 @@ jobs:
                   "color": "#0099cc",
                   "fields": [
                     { "title": "PR", "value": "<${{ github.event.pull_request.html_url }}|#${{ github.event.pull_request.number }} ${{ github.event.pull_request.title }}>", "short": false },
-                    { "title": "프리뷰 URL", "value": "${{ steps.netlify.outputs.deploy-url }}", "short": false },
+                    { "title": "프리뷰 URL", "value": "${{ steps.vercel.outputs.preview-url }}", "short": false },
                     { "title": "작성자", "value": "${{ github.actor }}", "short": true },
                     { "title": "브랜치", "value": "${{ github.head_ref }}", "short": true }
                   ]
