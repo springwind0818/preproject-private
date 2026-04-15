@@ -1,0 +1,99 @@
+name: PR 프리뷰 배포 (Netlify)
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'developer-test-template/**'
+
+jobs:
+  preview:
+    name: Netlify 프리뷰 배포
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 코드 체크아웃
+        uses: actions/checkout@v4
+
+      - name: pnpm 설치
+        uses: pnpm/action-setup@v4
+        with:
+          version: latest
+
+      - name: Node.js 설정
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+          cache-dependency-path: developer-test-template/pnpm-lock.yaml
+
+      - name: 의존성 설치
+        working-directory: developer-test-template
+        run: pnpm install --frozen-lockfile
+
+      - name: 빌드
+        working-directory: developer-test-template
+        run: pnpm build
+        env:
+          VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
+
+      - name: Netlify 프리뷰 배포
+        id: netlify
+        uses: nwtgck/actions-netlify@v3
+        with:
+          publish-dir: developer-test-template/dist
+          production-branch: main
+          production-deploy: false
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          deploy-message: 'PR #${{ github.event.pull_request.number }} - ${{ github.event.pull_request.title }}'
+          enable-pull-request-comment: true
+          enable-commit-comment: false
+          overwrites-pull-request-comment: true
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+
+      - name: 프리뷰 배포 성공 슬랙 알림
+        if: success()
+        uses: slackapi/slack-github-action@v2
+        with:
+          webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
+          webhook-type: incoming-webhook
+          payload: |
+            {
+              "text": "👀 *PR 프리뷰 배포 완료*",
+              "attachments": [
+                {
+                  "color": "#0099cc",
+                  "fields": [
+                    { "title": "PR", "value": "<${{ github.event.pull_request.html_url }}|#${{ github.event.pull_request.number }} ${{ github.event.pull_request.title }}>", "short": false },
+                    { "title": "프리뷰 URL", "value": "${{ steps.netlify.outputs.deploy-url }}", "short": false },
+                    { "title": "작성자", "value": "${{ github.actor }}", "short": true },
+                    { "title": "브랜치", "value": "${{ github.head_ref }}", "short": true }
+                  ]
+                }
+              ]
+            }
+
+      - name: 프리뷰 빌드 실패 슬랙 알림
+        if: failure()
+        uses: slackapi/slack-github-action@v2
+        with:
+          webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
+          webhook-type: incoming-webhook
+          payload: |
+            {
+              "text": "🚨 *PR 프리뷰 빌드 실패*",
+              "attachments": [
+                {
+                  "color": "#ff0000",
+                  "fields": [
+                    { "title": "PR", "value": "<${{ github.event.pull_request.html_url }}|#${{ github.event.pull_request.number }} ${{ github.event.pull_request.title }}>", "short": false },
+                    { "title": "Actions 로그", "value": "<${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|로그 확인>", "short": false },
+                    { "title": "작성자", "value": "${{ github.actor }}", "short": true },
+                    { "title": "브랜치", "value": "${{ github.head_ref }}", "short": true }
+                  ]
+                }
+              ]
+            }

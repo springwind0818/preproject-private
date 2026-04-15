@@ -1,0 +1,101 @@
+name: 프로덕션 배포 (Netlify)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'developer-test-template/**'
+
+jobs:
+  deploy:
+    name: Netlify 프로덕션 배포
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 코드 체크아웃
+        uses: actions/checkout@v4
+
+      - name: pnpm 설치
+        uses: pnpm/action-setup@v4
+        with:
+          version: latest
+
+      - name: Node.js 설정
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+          cache-dependency-path: developer-test-template/pnpm-lock.yaml
+
+      - name: 의존성 설치
+        working-directory: developer-test-template
+        run: pnpm install --frozen-lockfile
+
+      - name: 빌드
+        working-directory: developer-test-template
+        run: pnpm build
+        env:
+          VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
+
+      - name: Netlify 배포
+        id: netlify
+        uses: nwtgck/actions-netlify@v3
+        with:
+          publish-dir: developer-test-template/dist
+          production-branch: main
+          production-deploy: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          deploy-message: '[${{ github.sha }}] ${{ github.event.head_commit.message }}'
+          enable-commit-comment: false
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+
+      - name: 배포 성공 슬랙 알림
+        if: success()
+        uses: slackapi/slack-github-action@v2
+        with:
+          webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
+          webhook-type: incoming-webhook
+          payload: |
+            {
+              "text": "✅ *프로덕션 배포 성공*",
+              "attachments": [
+                {
+                  "color": "#36a64f",
+                  "fields": [
+                    { "title": "저장소", "value": "${{ github.repository }}", "short": true },
+                    { "title": "브랜치", "value": "${{ github.ref_name }}", "short": true },
+                    { "title": "커밋", "value": "<${{ github.event.head_commit.url }}|${{ github.sha }}>" , "short": false },
+                    { "title": "메시지", "value": "${{ github.event.head_commit.message }}", "short": false },
+                    { "title": "배포 URL", "value": "${{ steps.netlify.outputs.deploy-url }}", "short": false },
+                    { "title": "작성자", "value": "${{ github.actor }}", "short": true }
+                  ]
+                }
+              ]
+            }
+
+      - name: 빌드/배포 실패 슬랙 알림
+        if: failure()
+        uses: slackapi/slack-github-action@v2
+        with:
+          webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
+          webhook-type: incoming-webhook
+          payload: |
+            {
+              "text": "🚨 *프로덕션 배포 실패*",
+              "attachments": [
+                {
+                  "color": "#ff0000",
+                  "fields": [
+                    { "title": "저장소", "value": "${{ github.repository }}", "short": true },
+                    { "title": "브랜치", "value": "${{ github.ref_name }}", "short": true },
+                    { "title": "커밋", "value": "<${{ github.event.head_commit.url }}|${{ github.sha }}>", "short": false },
+                    { "title": "메시지", "value": "${{ github.event.head_commit.message }}", "short": false },
+                    { "title": "Actions 로그", "value": "<${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|로그 확인>", "short": false },
+                    { "title": "작성자", "value": "${{ github.actor }}", "short": true }
+                  ]
+                }
+              ]
+            }
