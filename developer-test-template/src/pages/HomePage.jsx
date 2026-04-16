@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import useAnswerStore from '../store';
 import iconImg from '../assets/Icon.webp';
 
