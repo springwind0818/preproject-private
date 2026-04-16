@@ -1,5 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import { getResult } from '../../api/services';
+import { getQuestions, getResult } from '../../api/services';
+
+export const useQuestionsQuery = () =>
+  useQuery({
+    queryKey: ['questions'],
+    queryFn: getQuestions,
+  });
 
 export const useResultQuery = (type) =>
   useQuery({
